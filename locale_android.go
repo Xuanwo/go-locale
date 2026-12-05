@@ -20,10 +20,11 @@ var androidGetPropPaths = []string{
 }
 
 func detectViaGetProp() ([]string, error) {
-	return []string{resolveAndroidLocale(readAndroidProperty)}, nil
+	return detectViaAndroidProperties(readAndroidProperty)
 }
 
-func readAndroidProperty(key string) string {
+func readAndroidProperty(key string) (string, bool) {
+	readSucceeded := false
 	for _, path := range androidGetPropPaths {
 		cmd := exec.Command(path, key)
 		var out bytes.Buffer
@@ -32,11 +33,12 @@ func readAndroidProperty(key string) string {
 		if err != nil {
 			continue
 		}
+		readSucceeded = true
 		content := strings.TrimSpace(out.String())
 		if content == "" {
 			continue
 		}
-		return content
+		return content, true
 	}
-	return ""
+	return "", readSucceeded
 }
